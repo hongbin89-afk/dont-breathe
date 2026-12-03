@@ -89,6 +89,42 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 .touchmode #holdPanel{bottom:137px;width:min(345px,85vw)}
 .touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:223px}
 @media(max-width:900px){#holdPanel{bottom:95px}.touchmode #holdPanel{bottom:137px}#hud:has(#holdPanel:not([hidden])) #notice{bottom:182px}.touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:223px}#hud:has(#holdPanel:not([hidden])) #location{bottom:222px}.touchmode #hud:has(#holdPanel:not([hidden])) #location{bottom:263px}}
+/* Separate touch zones. Keep browser selection and long-press menus out of the game HUD. */
+.touchmode #hud,.touchmode #hud *,.touchmode #world{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+.touchmode #hud{--pad-left:max(16px,env(safe-area-inset-left));--pad-right:max(16px,env(safe-area-inset-right));--pad-bottom:max(18px,env(safe-area-inset-bottom));--stick-size:clamp(108px,34vw,138px);--action-size:clamp(48px,13vw,60px);--action-gap:8px}
+.touchmode #stick{left:var(--pad-left);bottom:var(--pad-bottom);width:var(--stick-size);height:var(--stick-size);border-color:#c6c9aa9e}
+.touchmode #stick:before{content:"";position:absolute;inset:19.8%;border:1px dashed #c6c9aa65;border-radius:50%;pointer-events:none}
+.touchmode #stick.sprinting{border-color:#e5d2a0;background:#71764b42}
+.touchmode #knob{left:36%;top:36%;width:28%;height:28%;pointer-events:none}
+.touchmode .touchkeys{right:var(--pad-right);bottom:var(--pad-bottom);grid-template-columns:repeat(2,var(--action-size));gap:var(--action-gap)}
+.touchmode .touchbtn{padding:4px;min-height:var(--action-size);font-size:clamp(10px,2.6vw,12px);border-radius:9px;line-height:1.2}
+.touchmode .touchtools{position:absolute;left:var(--pad-left);bottom:calc(var(--pad-bottom) + var(--stick-size) + 17px);display:flex;gap:7px}
+.touchmode .touchtools .touchbtn{min-width:54px;min-height:46px}
+.touchmode #breathTouch{position:absolute;right:var(--pad-right);bottom:calc(var(--pad-bottom) + 2 * var(--action-size) + var(--action-gap) + 17px);width:calc(2 * var(--action-size) + var(--action-gap));min-height:61px;background:#56362be6;border:2px solid #d8a58d;color:#f9dfc7;border-radius:12px;font-weight:700;font-size:12px;white-space:normal}
+.touchmode #breathTouch[aria-pressed="true"]{background:#875046;border-color:#f0ba9c;box-shadow:0 0 12px #bc6d5355}
+.touchmode #vitals{top:max(18px,env(safe-area-inset-top));left:var(--pad-left);width:clamp(105px,34vw,150px)}
+.touchmode #clock{top:calc(max(18px,env(safe-area-inset-top)) + 48px);right:var(--pad-right)}
+.touchmode #pauseButton{right:var(--pad-right);min-width:56px;min-height:36px;font-size:11px}
+.touchmode #holdPanel{top:calc(max(18px,env(safe-area-inset-top)) + 93px);bottom:auto;width:min(345px,88vw)}
+.touchmode #holdTitle{font-size:clamp(20px,5.7vw,28px);color:#f1b19b}
+.touchmode #holdPanel #oxygenMeter{margin-top:7px}
+.touchmode #breathState{top:calc(max(18px,env(safe-area-inset-top)) + 96px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);font-size:9px}
+.touchmode #stance{top:calc(max(18px,env(safe-area-inset-top)) + 70px);right:auto;left:var(--pad-left);bottom:auto}
+.touchmode #location,.touchmode #hud:has(#holdPanel:not([hidden])) #location{bottom:calc(var(--pad-bottom) + max(var(--stick-size),2 * var(--action-size)) + 90px);left:var(--pad-left)}
+.touchmode #notice,.touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:calc(var(--pad-bottom) + max(var(--stick-size),2 * var(--action-size)) + 137px)}
+.touchmode #location .roomname{font-size:20px}
+@media(orientation:landscape) and (max-height:550px){
+  .touchmode #hud{--stick-size:104px;--action-size:44px;--action-gap:6px;--pad-bottom:max(12px,env(safe-area-inset-bottom))}
+  .touchmode #holdPanel{top:calc(max(10px,env(safe-area-inset-top)) + 7px);width:min(280px,40vw)}
+  .touchmode #holdTitle{font-size:clamp(16px,3.2vw,23px)}
+  .touchmode #breathState{top:22px}
+  .touchmode #breathTouch{min-height:48px;font-size:10px;bottom:calc(var(--pad-bottom) + 2 * var(--action-size) + var(--action-gap) + 10px)}
+  .touchmode .touchtools{bottom:calc(var(--pad-bottom) + var(--stick-size) + 9px)}
+  .touchmode .touchtools .touchbtn{min-height:40px}
+  .touchmode #location,.touchmode #hud:has(#holdPanel:not([hidden])) #location{left:50%;transform:translateX(-50%);bottom:27px;text-align:center}
+  .touchmode #notice,.touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:67px;width:45%}
+  .touchmode #location .roomname{font-size:16px}
+}
 @media(max-height:650px){#overlay{padding-top:15px;padding-bottom:23px}#menu:has(#options:not([hidden])) h1{font-size:40px}#menu:has(#options:not([hidden])) .intro{display:none}#menu:has(#options:not([hidden])) .controlhint{display:none}#menu:has(#options:not([hidden])) .eyebrow{margin-bottom:5px}#options{margin-top:10px;padding:10px 15px}.optrow{margin-bottom:7px}}
 @media(max-width:570px){.eyebrow{letter-spacing:.075em}.actions{gap:18px}.titleline{gap:10px}#overlay{background:linear-gradient(0deg,#0b100ef2,rgba(10,15,13,.60) 40%,transparent 72%)}.controlhint{max-width:35em}#notice{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -229,11 +265,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="holdPanel" hidden><strong id="holdTitle">STOP BREATHING</strong>
     <div class="vital" id="oxygenMeter" role="meter" aria-label="Oxygen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>OXYGEN</span><span id="oxygenValue">100</span><div class="track"><div class="fill" id="oxygenFill"></div></div></div>
   </div><span id="stance"></span>
-  <div id="touch" hidden><div id="stick" role="group" aria-label="Movement pad"><div id="knob"></div></div><div class="touchkeys">
-    <button class="touchbtn" id="jumpTouch">Jump</button><button class="touchbtn" id="crouchTouch">Crouch</button><button class="touchbtn" id="breathTouch">Breath</button>
-    <button class="touchbtn" id="grabTouch">Grab</button><button class="touchbtn" id="punchTouch">Punch</button><button class="touchbtn" id="pushTouch">Push</button>
-    <button class="touchbtn" id="runTouch">Run</button><button class="touchbtn" id="lampTouch">Torch</button><button class="touchbtn" id="doorTouch">Door</button>
-  </div></div>
+  <div id="touch" hidden>
+    <div id="stick" role="group" aria-label="Movement pad; push past inner ring to sprint forward"><div id="knob"></div></div>
+    <div class="touchtools"><button class="touchbtn" id="lampTouch">Torch</button><button class="touchbtn" id="grabTouch">Grab</button></div>
+    <button class="touchbtn" id="breathTouch">Hold Breath</button>
+    <div class="touchkeys"><button class="touchbtn" id="punchTouch">Punch</button><button class="touchbtn" id="pushTouch">Push</button>
+    <button class="touchbtn" id="crouchTouch">Crouch</button><button class="touchbtn" id="jumpTouch">Jump</button></div>
+  </div>
 </div>
 <main id="overlay">
   <section id="menu" aria-labelledby="title">
@@ -2831,7 +2869,7 @@ class FactoryWalk {
       this.renderer=new FactoryRenderer(this.canvas,this.data);
       await this.renderer.load();
       this.mode='ready';this.render();byId('enter').disabled=false;byId('enterText').textContent='Enter factory';
-      if(touchDevice){byId('quick').textContent='Left pad to walk · Drag the view to look around';byId('allKeys').textContent='Walk with the left pad. Drag the room to look around. Tap Run to toggle sprint, Torch for the flashlight and Door to use the door you are facing.';}
+      if(touchDevice){byId('quick').textContent='Left pad to move · Push further forward to run · Drag to look';byId('allKeys').textContent='Move with the left pad and push past its inner ring to sprint forward. Drag the room to look around. Tap Torch for the flashlight and the door prompt to open or close a door.';}
     }catch(e){this.fail(e);}
   }
   fail(error){
@@ -2900,6 +2938,11 @@ class FactoryWalk {
     this.canvas.addEventListener('pointerup',endDrag);this.canvas.addEventListener('pointercancel',endDrag);
     this.canvas.addEventListener('lostpointercapture',endDrag);
     this.canvas.addEventListener('contextmenu',e=>e.preventDefault());
+    const hud=byId('hud');
+    for(const type of ['contextmenu','selectstart','dragstart']){
+      hud.addEventListener(type,e=>{if(this.mode==='playing'&&touchDevice)e.preventDefault();});
+      this.canvas.addEventListener(type,e=>{if(this.mode==='playing'&&touchDevice)e.preventDefault();});
+    }
     window.addEventListener('blur',()=>{if(this.mode==='playing')this.pause();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.mode==='playing')this.pause();});
     window.addEventListener('resize',()=>{if(this.mode==='paused'||this.mode==='ready')this.render();});
@@ -2913,16 +2956,23 @@ class FactoryWalk {
   bindTouch(){
     const stick=byId('stick'),knob=byId('knob');let id=null;
     const set=e=>{
-      const box=stick.getBoundingClientRect(),x=(e.clientX-box.left-box.width/2)/34,z=(e.clientY-box.top-box.height/2)/34;
-      const norm=Math.max(1,Math.hypot(x,z));this.touchMove=[x/norm,-z/norm];
-      knob.style.transform='translate('+x/norm*31+'px,'+z/norm*31+'px)';
+      const box=stick.getBoundingClientRect(),travel=box.width*.36;
+      const x=(e.clientX-box.left-box.width/2)/travel,z=(e.clientY-box.top-box.height/2)/travel;
+      const length=Math.hypot(x,z),norm=Math.max(1,length);
+      const forward=-z/Math.max(length,.001);
+      // Walk at full speed through the inner ring; sprint only when pushing far forward.
+      // Hysteresis prevents flicker when a thumb hovers around the ring.
+      this.touchRun=length>=(this.touchRun?.69:.84)&&forward>.5;
+      const power=clamp((length-.12)/.52,0,1);
+      this.touchMove=length>.12?[x/length*power,-z/length*power]:[0,0];
+      stick.classList.toggle('sprinting',this.touchRun);
+      knob.style.transform='translate('+x/norm*travel+'px,'+z/norm*travel+'px)';
     };
-    stick.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;stick.setPointerCapture(id);set(e);e.preventDefault();};
+    stick.onpointerdown=e=>{if(id!==null||this.mode!=='playing')return;id=e.pointerId;stick.setPointerCapture(id);set(e);e.preventDefault();};
     stick.onpointermove=e=>{if(e.pointerId===id)set(e);};
-    const reset=e=>{if(!e||e.pointerId===id){id=null;this.touchMove=[0,0];knob.style.transform='none';}};
+    const reset=e=>{if(!e||e.pointerId===id){id=null;this.touchMove=[0,0];this.touchRun=false;stick.classList.remove('sprinting');knob.style.transform='none';}};
     stick.onpointerup=reset;stick.onpointercancel=reset;stick.onlostpointercapture=reset;this.resetPad=()=>reset();
-    byId('runTouch').onclick=()=>{this.touchRun=!this.touchRun;byId('runTouch').setAttribute('aria-pressed',String(this.touchRun));byId('runTouch').textContent=this.touchRun?'Running':'Run';};
-    byId('lampTouch').onclick=()=>this.flashlight();byId('doorTouch').onclick=()=>this.interact();
+    byId('lampTouch').onclick=()=>this.flashlight();
   }
   enter(){
     if(this.mode!=='ready'&&this.mode!=='paused')return;
@@ -3127,20 +3177,22 @@ class FactoryPhase2 extends FactoryWalk{
     byId('grabTouch').onclick=()=>this.grab();
     byId('punchTouch').onclick=()=>this.attack('punch');
     byId('pushTouch').onclick=()=>this.attack('push');
-    const breath=byId('breathTouch');
+    const breath=byId('breathTouch');let breathId=null;
     breath.onpointerdown=e=>{
-      if(this.mode!=='playing')return;
-      e.preventDefault();breath.setPointerCapture?.(e.pointerId);this.touchBreath=true;
+      if(this.mode!=='playing'||breathId!==null)return;
+      e.preventDefault();breathId=e.pointerId;breath.setPointerCapture?.(e.pointerId);this.touchBreath=true;
     };
-    breath.onpointerup=breath.onpointercancel=breath.onlostpointercapture=()=>{this.touchBreath=false;};
+    const releaseBreath=e=>{if(!e||e.pointerId===breathId){breathId=null;this.touchBreath=false;}};
+    breath.onpointerup=breath.onpointercancel=breath.onlostpointercapture=releaseBreath;
+    this.resetBreath=()=>releaseBreath();
   }
   async init(){
     await super.init();
     if(this.mode==='ready'){
       byId('enterText').textContent='Enter factory';
       if(touchDevice){
-        byId('quick').textContent='Left pad to walk · Drag to look · Hold Breath to stay silent';
-        byId('allKeys').textContent='Use the left pad to walk and drag the view to look. Tap Crouch, Run or Torch to toggle. Hold Breath to suppress breathing. Grab picks up or drops an object. Punch becomes Throw while carrying. Jump and Push have their own buttons.';
+        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Hold Breath to stay silent';
+        byId('allKeys').textContent='Use the left pad to walk and drag the view to look. Push forward past the inner ring to sprint. Tap Crouch or Torch to toggle. Hold Breath to suppress breathing. Grab picks up or drops an object. Punch becomes Throw while carrying. Tap the door prompt when facing a door.';
       }
     }
   }
@@ -3154,7 +3206,7 @@ class FactoryPhase2 extends FactoryWalk{
     }
   }
   pause(unlock=true){
-    this.touchBreath=false;this.player.holdingBreath=false;this.touchRun=false;
+    this.resetBreath();this.player.holdingBreath=false;this.touchRun=false;
     super.pause(unlock);
     if(this.mode==='paused'){byId('enterText').textContent='Resume';byId('restart').hidden=false;}
   }
@@ -3191,7 +3243,7 @@ class FactoryPhase2 extends FactoryWalk{
   }
   die(cause){
     if(this.mode!=='playing')return;
-    this.mode='dead';this.keys.clear();this.resetPad();this.touchBreath=false;
+    this.mode='dead';this.keys.clear();this.resetPad();this.resetBreath();
     const p=this.player;p.holdingBreath=false;p.vx=0;p.vz=0;p.vy=0;p.action=null;p.handVisible=false;
     if(this.physics.held)this.physics.release(false);
     this.sound.gate(false,true);cancelAnimationFrame(this.raf);
@@ -3410,8 +3462,6 @@ class FactoryPhase2 extends FactoryWalk{
     byId('punchTouch').textContent=this.physics.held?'Throw':'Punch';
     byId('grabTouch').textContent=this.physics.held?'Drop':'Grab';
     byId('breathTouch').setAttribute('aria-pressed',String(p.holdingBreath));
-    byId('runTouch').setAttribute('aria-pressed',String(this.touchRun));
-    byId('runTouch').textContent=this.touchRun?'Running':'Run';
   }
   tick(dt){
     const steps=Math.max(1,Math.ceil(dt/(1/90))),subdt=dt/steps;
@@ -3579,12 +3629,19 @@ class JiangshiHunt {
       [-9.6,-3.6],[-5,-9.5],[4.7,-9.6],[3.4,-14.0],[4.9,-2.7]];
     this.heldLast=false;this.searchUntil=0;this.lastMelee=-Infinity;this.meleeHits=0;
     this.breathEvidence=0;this.standoffSpent=false;
+    this.pursuitHops=0;this.directChase=false;
     this.nextAmbush=9+Math.random()*13;this.burstUntil=0;
     this.nextTableCheck=0;this.tableListen=0;
     this.nextVoice=0;this.voiceState='';this.stop=0;this.goal=this.patrol[0];this.bite=null;
   }
   get rules(){return huntRules[this.game.difficulty]||huntRules.standard;}
   get aggression(){return clamp(this.game.nightSeconds/300,0,1);}
+  get pursuitSpeed(){
+    if(this.pursuitHops<=10)return 1;
+    if(this.game.difficulty==='standard')return this.pursuitHops<=20?1.20:1.40;
+    if(this.game.difficulty==='relentless')return this.pursuitHops<=20?1.30:1.55;
+    return 1;
+  }
   canReachUnderTable(){
     const a=this.actor,g=this.game,p=g.player,dx=p.x-a.x,dz=p.z-a.z;
     const d=Math.hypot(dx,dz);
@@ -3608,6 +3665,10 @@ class JiangshiHunt {
     this.target('investigate',x,z);this.rememberUntil=g.time+4.4;
   }
   target(state,x,z){
+    if(state!==this.state){
+      if(state!=='chase'&&state!=='lurking')this.pursuitHops=0;
+      this.directChase=false;
+    }
     if(state!==this.state||Math.hypot(x-this.goal[0],z-this.goal[1])>1.45)this.nextPlan=0;
     this.state=state;this.goal=[x,z];
   }
@@ -3665,7 +3726,8 @@ class JiangshiHunt {
     const [gx,gz]=this.goal,p=this.game.player;
     const approach=this.state==='chase'&&!p.hiddenTable
       ?(x,z)=>this.biteLane(x,z,gx,p.eyeY,gz):null;
-    this.path=this.nav.path(a.x,a.z,gx,gz,approach);
+    this.directChase=!!approach&&this.pursuitSpeed>1&&this.nav.clearLine(a.x,a.z,gx,gz);
+    this.path=this.directChase?[]:this.nav.path(a.x,a.z,gx,gz,approach);
     if(!this.path.length&&['patrol','inspectDesk'].includes(this.state))this.nextRoom();
     this.nextPlan=this.game.time+(this.state==='chase'?.46:1.55);
   }
@@ -3725,7 +3787,8 @@ class JiangshiHunt {
   startBite(underTable=false){
     const g=this.game,a=this.actor,p=g.player;
     a.yaw=Math.atan2(a.x-p.x,p.z-a.z);a.setClip('still');
-    this.bite={underTable,elapsed:0,hit:false,damaged:false,lethal:false};
+    this.bite={underTable,elapsed:0,hit:false,damaged:false,lethal:false,
+      pursuing:!underTable&&this.pursuitSpeed>1};
     this.callVoice('attack');
   }
   camera(){
@@ -3763,6 +3826,16 @@ class JiangshiHunt {
     const lunge=eased((t-.29)/.18)*(1-eased((t-.76)/.37));
     a.lean=.035*eased(t/.26)+.145*lunge;
     a.sway=[-.018*lunge,-.027*lunge,-.014*lunge,.052*lunge];
+    // After a sustained chase, carry forward momentum into the bite wind-up.
+    // A brisk walker can be caught; sprinting, a corner or a closed door can still stop the lunge.
+    if(b.pursuing&&!b.hit&&t>=.15&&t<=.43){
+      const dx=p.x-a.x,dz=p.z-a.z,distance=Math.hypot(dx,dz);
+      if(distance>.70&&this.biteLane(a.x,a.z,p.x,p.eyeY,p.z)){
+        const stride=Math.min(distance-.70,dt*(this.game.difficulty==='relentless'?3.45:3.1));
+        const x=a.x+dx/distance*stride,z=a.z+dz/distance*stride;
+        if(!this.obstructed(x,z)){a.x=x;a.z=z;a.yaw=Math.atan2(-dx,dz);}
+      }
+    }
     if(!b.hit&&t>=.43){
       const distance=Math.hypot(p.x-a.x,p.z-a.z);
       const inFront=(-(p.x-a.x)*Math.sin(a.yaw)+(p.z-a.z)*Math.cos(a.yaw))/Math.max(.01,distance);
@@ -3815,6 +3888,7 @@ class JiangshiHunt {
     if(!p.hiddenTable&&(close||held&&!this.heldLast&&(this.state==='chase'||this.bite))&&!this.bite?.hit){
       this.bite=null;a.jaw=0;a.setClip('still');this.path=[];
       this.standoffSpent=close;this.state=close?'standoff':'search';
+      this.pursuitHops=0;this.directChase=false;
       this.searchDuration=close?1.25+Math.random()**1.35*6.5:1.65;
       this.searchUntil=g.time+this.searchDuration;this.searchYaw=a.yaw;
       this.callVoice('search');
@@ -3846,7 +3920,7 @@ class JiangshiHunt {
     if(g.time<this.stunUntil)return;
     if(g.time>=this.nextSense){this.sense();this.nextSense=g.time+.16;}
     if(p.hiddenTable&&g.time>=this.nextTableCheck&&g.time>=this.recoverUntil&&this.canReachUnderTable()){
-      this.state='tableCheck';this.tableListen=0;this.tableUntil=g.time+2.4+Math.random()*2;
+      this.state='tableCheck';this.pursuitHops=0;this.directChase=false;this.tableListen=0;this.tableUntil=g.time+2.4+Math.random()*2;
       this.nextTableCheck=this.tableUntil+6;a.setClip('still');
       a.yaw=Math.atan2(a.x-p.x,p.z-a.z);this.callVoice('search');return;
     }
@@ -3862,7 +3936,9 @@ class JiangshiHunt {
     }
     if(g.time<this.recoverUntil)return;
     if(g.time>=this.nextPlan)this.plan();
-    const next=this.path[0];
+    // In a clear corridor, track the moving player instead of stopping at the
+    // last sampled attack waypoint. Obstructed approaches still use the grid.
+    const next=this.directChase?[p.x,p.z]:this.path[0];
     if(!next){if(this.state==='depart')this.nextRoom();return;}
     const dx=next[0]-a.x,dz=next[1]-a.z,d=Math.hypot(dx,dz);
     if(d<.015){
@@ -3874,12 +3950,19 @@ class JiangshiHunt {
     if(a.clip!==clip)a.setClip(clip);
     a.yaw+=clamp(angleDelta(a.yaw,Math.atan2(-dx,dz)),-dt*(rush?8:3.6),dt*(rush?8:3.6));
     // The base hop is animated in place. Translate only during its airborne section.
-    const pace=(1+.29*this.aggression)*(rush&&g.time<this.burstUntil?1.46:1);
-    a.step(dt*pace*(rush?1:1.35),()=>true,(actor,force)=>g.soundLanding(actor,p,force));
+    const pace=(1+.29*this.aggression)*(rush?this.pursuitSpeed:1)*(rush&&g.time<this.burstUntil?1.46:1);
+    a.step(dt*pace*(rush?1:1.35),()=>true,(actor,force)=>{
+      if(rush)this.pursuitHops++;
+      g.soundLanding(actor,p,force);
+    });
     if(a.stage!=='air')return;
     const stride=Math.min(d,dt*pace*(rush?7.5:5.6)*this.rules.speed);
     const x=a.x+dx/d*stride,z=a.z+dz/d*stride;
-    if(Math.hypot(x-p.x,z-p.z)<.49||this.obstructed(x,z,true))return;
+    if(Math.hypot(x-p.x,z-p.z)<.49)return;
+    if(this.obstructed(x,z,true)){
+      if(this.directChase){this.directChase=false;this.nextPlan=0;}
+      return;
+    }
     a.x=x;a.z=z;
   }
 }
@@ -3980,7 +4063,7 @@ class FactoryPhase3 extends FactoryPhase2{
       byId('inspectButton').disabled=false;byId('inspectButton').hidden=false;
       byId('enterText').textContent=this.visited?'Resume night':'Start survival';
       if(touchDevice){
-        byId('quick').textContent='Left pad to walk · Drag to look · Hold Breath to quiet your breathing';
+        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Drag to look · Hold Breath to stay silent';
         byId('reviewHelp').textContent='Drag to orbit · Use + or − to zoom';
       }
       this.render();
