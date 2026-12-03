@@ -100,7 +100,7 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 .touchmode .touchbtn{padding:4px;min-height:var(--action-size);font-size:clamp(10px,2.6vw,12px);border-radius:9px;line-height:1.2}
 .touchmode .touchtools{position:absolute;left:var(--pad-left);bottom:calc(var(--pad-bottom) + var(--stick-size) + 17px);display:flex;gap:7px}
 .touchmode .touchtools .touchbtn{min-width:54px;min-height:46px}
-.touchmode #breathTouch{position:absolute;right:var(--pad-right);bottom:calc(var(--pad-bottom) + 2 * var(--action-size) + var(--action-gap) + 17px);width:calc(2 * var(--action-size) + var(--action-gap));min-height:61px;background:#56362be6;border:2px solid #d8a58d;color:#f9dfc7;border-radius:12px;font-weight:700;font-size:12px;white-space:normal}
+.touchmode #breathTouch{position:absolute;left:var(--pad-left);top:45%;transform:translateY(-50%);width:calc(2 * var(--action-size) + var(--action-gap));min-height:61px;background:#56362be6;border:2px solid #d8a58d;color:#f9dfc7;border-radius:12px;font-weight:700;font-size:12px;white-space:normal}
 .touchmode #breathTouch[aria-pressed="true"]{background:#875046;border-color:#f0ba9c;box-shadow:0 0 12px #bc6d5355}
 .touchmode #vitals{top:max(18px,env(safe-area-inset-top));left:var(--pad-left);width:clamp(105px,34vw,150px)}
 .touchmode #clock{top:calc(max(18px,env(safe-area-inset-top)) + 48px);right:var(--pad-right)}
@@ -118,7 +118,7 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
   .touchmode #holdPanel{top:calc(max(10px,env(safe-area-inset-top)) + 7px);width:min(280px,40vw)}
   .touchmode #holdTitle{font-size:clamp(16px,3.2vw,23px)}
   .touchmode #breathState{top:22px}
-  .touchmode #breathTouch{min-height:48px;font-size:10px;bottom:calc(var(--pad-bottom) + 2 * var(--action-size) + var(--action-gap) + 10px)}
+  .touchmode #breathTouch{min-height:48px;font-size:10px;top:48%;left:calc(var(--pad-left) + var(--stick-size) + 16px)}
   .touchmode .touchtools{bottom:calc(var(--pad-bottom) + var(--stick-size) + 9px)}
   .touchmode .touchtools .touchbtn{min-height:40px}
   .touchmode #location,.touchmode #hud:has(#holdPanel:not([hidden])) #location{left:50%;transform:translateX(-50%);bottom:27px;text-align:center}
