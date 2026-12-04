@@ -49,7 +49,6 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 #touch{position:absolute;inset:0;pointer-events:none}
 #stick{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));border:1px solid #c6c9aa61;background:#17221b52;width:98px;height:98px;border-radius:50%;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:32px;top:32px;width:32px;height:32px;border:1px solid #e9e2bd8c;background:#b8b99830;border-radius:50%}
-.touchkeys{position:absolute;right:max(21px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:7px;align-items:flex-end}
 .touchbtn{background:#18201ac7;border:1px solid #b8baa56b;color:#eeecd7;pointer-events:auto;padding:12px 10px;letter-spacing:.04em;font-size:10px}
 .touchmode #location{bottom:137px}.touchmode #notice{bottom:137px}
 .touchmode #doorHint{pointer-events:auto;cursor:pointer;padding:6px 10px;background:#17201bd9;border:1px solid #a4a99260}
@@ -77,7 +76,6 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 #hitMark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:20px var(--mono);color:#e5c99f;opacity:0}
 #practiceNote,#deathDetail{font:12px/1.65 var(--sans);color:#c0c4af;max-width:470px;margin:14px 0 0}
 #practiceNote em{font-style:normal;color:#dfc395}
-.touchkeys{display:grid;grid-template-columns:repeat(3,60px);gap:6px;bottom:27px}
 .touchbtn{padding:12px 5px;min-height:38px}
 .touchbtn[aria-pressed="true"]{background:#6a7253dc;border-color:#d8cda0}
 .touchmode #vitals{top:22px;bottom:auto;width:135px;gap:6px}
@@ -85,7 +83,7 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 .touchmode #stance{top:28px;right:80px;bottom:auto}
 .touchmode #location{bottom:170px}
 .touchmode #notice{bottom:196px}
-@media(max-width:570px){#vitals{width:143px}.touchkeys{grid-template-columns:repeat(3,51px);gap:5px}.touchbtn{font-size:8px;padding:11px 3px}#breathState{left:auto;right:var(--edge);transform:none;bottom:55px;font-size:8px}#stance{bottom:30px}#notice{bottom:131px;font-size:10px}.touchmode #breathState{right:auto;left:50%;transform:translateX(-50%) }}
+@media(max-width:570px){#vitals{width:143px}.touchbtn{font-size:8px;padding:11px 3px}#breathState{left:auto;right:var(--edge);transform:none;bottom:55px;font-size:8px}#stance{bottom:30px}#notice{bottom:131px;font-size:10px}.touchmode #breathState{right:auto;left:50%;transform:translateX(-50%) }}
 .touchmode #holdPanel{bottom:137px;width:min(345px,85vw)}
 .touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:223px}
 @media(max-width:900px){#holdPanel{bottom:95px}.touchmode #holdPanel{bottom:137px}#hud:has(#holdPanel:not([hidden])) #notice{bottom:182px}.touchmode #hud:has(#holdPanel:not([hidden])) #notice{bottom:223px}#hud:has(#holdPanel:not([hidden])) #location{bottom:222px}.touchmode #hud:has(#holdPanel:not([hidden])) #location{bottom:263px}}
@@ -96,7 +94,6 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 .touchmode #stick:before{content:"";position:absolute;inset:19.8%;border:1px dashed #c6c9aa65;border-radius:50%;pointer-events:none}
 .touchmode #stick.sprinting{border-color:#e5d2a0;background:#71764b42}
 .touchmode #knob{left:36%;top:36%;width:28%;height:28%;pointer-events:none}
-.touchmode .touchkeys{right:var(--pad-right);bottom:var(--pad-bottom);grid-template-columns:repeat(2,var(--action-size));gap:var(--action-gap)}
 .touchmode .touchbtn{padding:4px;min-height:var(--action-size);font-size:clamp(10px,2.6vw,12px);border-radius:9px;line-height:1.2}
 .touchmode .touchtools{position:absolute;left:var(--pad-left);bottom:calc(var(--pad-bottom) + var(--stick-size) + 17px);display:flex;gap:7px}
 .touchmode .touchtools .touchbtn{min-width:54px;min-height:46px}
@@ -269,8 +266,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="stick" role="group" aria-label="Movement pad; push past inner ring to sprint forward"><div id="knob"></div></div>
     <div class="touchtools"><button class="touchbtn" id="lampTouch">Torch</button><button class="touchbtn" id="grabTouch">Grab</button></div>
     <button class="touchbtn" id="breathTouch">Hold Breath</button>
-    <div class="touchkeys"><button class="touchbtn" id="punchTouch">Punch</button><button class="touchbtn" id="pushTouch">Push</button>
-    <button class="touchbtn" id="crouchTouch">Crouch</button><button class="touchbtn" id="jumpTouch">Jump</button></div>
   </div>
 </div>
 <main id="overlay">
@@ -3146,7 +3141,6 @@ class FactoryPhase2 extends FactoryWalk{
     });
     this.touchBreath=false;this.crouchToggle=false;this.touchRun=false;this.lastAction=-10;this.recoveryAt=-10;
     this.oxygenWarned=false;this.standBlocked=false;this.stats={hits:0,throws:0};
-    byId('crouchTouch').setAttribute('aria-pressed','false');
     byId('lampTouch').setAttribute('aria-pressed','false');
   }
   restart(){
@@ -3172,11 +3166,7 @@ class FactoryPhase2 extends FactoryWalk{
     this.canvas.addEventListener('pointermove',e=>{
       if(this.drag)this.drag.travel=(this.drag.travel||0)+Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
     });
-    byId('jumpTouch').onclick=()=>this.jump();
-    byId('crouchTouch').onclick=()=>this.toggleCrouch();
     byId('grabTouch').onclick=()=>this.grab();
-    byId('punchTouch').onclick=()=>this.attack('punch');
-    byId('pushTouch').onclick=()=>this.attack('push');
     const breath=byId('breathTouch');let breathId=null;
     breath.onpointerdown=e=>{
       if(this.mode!=='playing'||breathId!==null)return;
@@ -3192,7 +3182,8 @@ class FactoryPhase2 extends FactoryWalk{
       byId('enterText').textContent='Enter factory';
       if(touchDevice){
         byId('quick').textContent='Left pad to move · Push forward past the ring to run · Hold Breath to stay silent';
-        byId('allKeys').textContent='Use the left pad to walk and drag the view to look. Push forward past the inner ring to sprint. Tap Crouch or Torch to toggle. Hold Breath to suppress breathing. Grab picks up or drops an object. Punch becomes Throw while carrying. Tap the door prompt when facing a door.';
+        byId('allKeys').textContent='Swipe the view to look. Use the left pad to walk; push forward past the inner ring to sprint. Hold Breath to stay silent, release to breathe. Tap Torch to toggle the flashlight. Grab picks up or drops objects. Tap the door prompt when facing a door.';
+        byId('practiceNote').textContent='4:00 AM. Five minutes until sunrise. Hold your breath to break pursuit, then escape through a doorway. If the hopping stops beside you, hold your breath. Injuries can force a gasp.';
       }
     }
   }
@@ -3224,7 +3215,6 @@ class FactoryPhase2 extends FactoryWalk{
   }
   toggleCrouch(){
     if(this.mode!=='playing')return;this.crouchToggle=!this.crouchToggle;
-    byId('crouchTouch').setAttribute('aria-pressed',String(this.crouchToggle));
   }
   spend(cost){
     this.player.stamina=Math.max(0,this.player.stamina-cost);this.recoveryAt=this.time+1.15;
@@ -3250,7 +3240,7 @@ class FactoryPhase2 extends FactoryWalk{
     if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();
     byId('hud').hidden=true;byId('overlay').hidden=false;byId('title').textContent='You died';
     byId('subtitle').textContent=cause==='Suffocation'?'You held your breath until your oxygen ran out.':'Your health reached zero.';
-    byId('deathDetail').textContent='Release R to breathe. Give yourself time to recover before holding again.';
+    byId('deathDetail').textContent=touchDevice?'Release Hold Breath to breathe. Give yourself time to recover before holding again.':'Release R to breathe. Give yourself time to recover before holding again.';
     byId('deathDetail').hidden=cause!=='Suffocation';byId('practiceNote').hidden=true;
     byId('options').hidden=true;byId('settings').setAttribute('aria-expanded','false');
     byId('enterText').textContent='Try again';byId('restart').hidden=true;byId('quick').hidden=true;
@@ -3274,7 +3264,7 @@ class FactoryPhase2 extends FactoryWalk{
     if(this.physics.held){this.physics.release();return;}
     const p=this.player,hit=this.physics.ray([p.x,p.eyeY,p.z],this.viewDirection(),2.15,false);
     if(!hit){this.notice('Look at a nearby box, stool, chair or bucket.',2.0);return;}
-    this.physics.take(hit.body);this.notice('Left click to throw · G to put down',2.0);
+    this.physics.take(hit.body);this.notice(touchDevice?'Tap Drop to put it down':'Left click to throw · G to put down',2.0);
   }
   attack(kind){
     const p=this.player;
@@ -3430,7 +3420,7 @@ class FactoryPhase2 extends FactoryWalk{
     p.holdingBreath=holding;p.holdPose+=(Number(holding)-p.holdPose)*(1-Math.exp(-dt*10));
     if(holding){
       p.oxygen=Math.max(0,p.oxygen-dt*(p.running?10.3:5.5));
-      if(p.oxygen<23&&!this.oxygenWarned){this.notice('Oxygen low · release R to breathe',3);this.oxygenWarned=true;}
+      if(p.oxygen<23&&!this.oxygenWarned){this.notice(touchDevice?'Oxygen low · release Hold Breath':'Oxygen low · release R to breathe',3);this.oxygenWarned=true;}
       if(p.oxygen<=0){p.health=0;this.die('Suffocation');return;}
     }else{
       p.oxygen=Math.min(100,p.oxygen+dt*(p.running?8.5:19));
@@ -3459,7 +3449,6 @@ class FactoryPhase2 extends FactoryWalk{
     byId('breathShade').style.opacity=String(clamp((40-p.oxygen)/40,0,1)*.88);
     byId('damageShade').style.opacity=String(p.damageFlash);
     byId('hitMark').style.opacity=String(Math.min(1,p.hitFlash*6));
-    byId('punchTouch').textContent=this.physics.held?'Throw':'Punch';
     byId('grabTouch').textContent=this.physics.held?'Drop':'Grab';
     byId('breathTouch').setAttribute('aria-pressed',String(p.holdingBreath));
   }
@@ -4063,7 +4052,7 @@ class FactoryPhase3 extends FactoryPhase2{
       byId('inspectButton').disabled=false;byId('inspectButton').hidden=false;
       byId('enterText').textContent=this.visited?'Resume night':'Start survival';
       if(touchDevice){
-        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Drag to look · Hold Breath to stay silent';
+        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Swipe to look · Hold Breath to stay silent';
         byId('reviewHelp').textContent='Drag to orbit · Use + or − to zoom';
       }
       this.render();
@@ -4136,7 +4125,7 @@ class FactoryPhase3 extends FactoryPhase2{
     super.die(cause);
     if(cause==='Jiangshi'){
       byId('subtitle').textContent='The Jiangshi caught you at '+this.clockText()+'.';
-      byId('deathDetail').textContent=touchDevice?'Push as its jaw opens, then run for a doorway.':'Press Q as its jaw opens, then run for a doorway.';
+      byId('deathDetail').textContent=touchDevice?'Hold your breath to break pursuit, then run for a doorway.':'Press Q as its jaw opens, then run for a doorway.';
       byId('deathDetail').hidden=false;
     }
     byId('inspectButton').hidden=true;
