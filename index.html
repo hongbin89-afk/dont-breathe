@@ -97,7 +97,7 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
 .touchmode .touchbtn{padding:4px;min-height:var(--action-size);font-size:clamp(10px,2.6vw,12px);border-radius:9px;line-height:1.2}
 .touchmode .touchtools{position:absolute;left:var(--pad-left);bottom:calc(var(--pad-bottom) + var(--stick-size) + 17px);display:flex;gap:7px}
 .touchmode .touchtools .touchbtn{min-width:54px;min-height:46px}
-.touchmode #breathTouch{position:absolute;left:var(--pad-left);top:45%;transform:translateY(-50%);width:calc(2 * var(--action-size) + var(--action-gap));min-height:61px;background:#56362be6;border:2px solid #d8a58d;color:#f9dfc7;border-radius:12px;font-weight:700;font-size:12px;white-space:normal}
+.touchmode #breathTouch{position:absolute;right:var(--pad-right);bottom:calc(var(--pad-bottom) + 12px);width:calc(2 * var(--action-size) + var(--action-gap));min-height:clamp(64px,19vw,76px);background:#56362be6;border:2px solid #d8a58d;color:#f9dfc7;border-radius:12px;font-weight:700;font-size:12px;white-space:normal}
 .touchmode #breathTouch[aria-pressed="true"]{background:#875046;border-color:#f0ba9c;box-shadow:0 0 12px #bc6d5355}
 .touchmode #vitals{top:max(18px,env(safe-area-inset-top));left:var(--pad-left);width:clamp(105px,34vw,150px)}
 .touchmode #clock{top:calc(max(18px,env(safe-area-inset-top)) + 48px);right:var(--pad-right)}
@@ -115,7 +115,7 @@ body.locked #pauseButton{opacity:0;pointer-events:none}
   .touchmode #holdPanel{top:calc(max(10px,env(safe-area-inset-top)) + 7px);width:min(280px,40vw)}
   .touchmode #holdTitle{font-size:clamp(16px,3.2vw,23px)}
   .touchmode #breathState{top:22px}
-  .touchmode #breathTouch{min-height:48px;font-size:10px;top:48%;left:calc(var(--pad-left) + var(--stick-size) + 16px)}
+  .touchmode #breathTouch{min-height:60px;font-size:11px;bottom:calc(var(--pad-bottom) + 9px)}
   .touchmode .touchtools{bottom:calc(var(--pad-bottom) + var(--stick-size) + 9px)}
   .touchmode .touchtools .touchbtn{min-height:40px}
   .touchmode #location,.touchmode #hud:has(#holdPanel:not([hidden])) #location{left:50%;transform:translateX(-50%);bottom:27px;text-align:center}
@@ -263,7 +263,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="vital" id="oxygenMeter" role="meter" aria-label="Oxygen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>OXYGEN</span><span id="oxygenValue">100</span><div class="track"><div class="fill" id="oxygenFill"></div></div></div>
   </div><span id="stance"></span>
   <div id="touch" hidden>
-    <div id="stick" role="group" aria-label="Movement pad; push past inner ring to sprint forward"><div id="knob"></div></div>
+    <div id="stick" role="group" aria-label="Movement and turning pad; up and down move, left and right turn, push forward past inner ring to sprint"><div id="knob"></div></div>
     <div class="touchtools"><button class="touchbtn" id="lampTouch">Torch</button><button class="touchbtn" id="grabTouch">Grab</button></div>
     <button class="touchbtn" id="breathTouch">Hold Breath</button>
   </div>
@@ -2864,7 +2864,7 @@ class FactoryWalk {
       this.renderer=new FactoryRenderer(this.canvas,this.data);
       await this.renderer.load();
       this.mode='ready';this.render();byId('enter').disabled=false;byId('enterText').textContent='Enter factory';
-      if(touchDevice){byId('quick').textContent='Left pad to move · Push further forward to run · Drag to look';byId('allKeys').textContent='Move with the left pad and push past its inner ring to sprint forward. Drag the room to look around. Tap Torch for the flashlight and the door prompt to open or close a door.';}
+      if(touchDevice){byId('quick').textContent='Left pad to move and turn · Push further forward to run · Swipe right side to look';byId('allKeys').textContent='Move and turn with the left pad; push past its inner ring to sprint forward. Swipe the right side to adjust your view. Tap Torch for the flashlight and the door prompt to open or close a door.';}
     }catch(e){this.fail(e);}
   }
   fail(error){
@@ -2922,6 +2922,11 @@ class FactoryWalk {
     });
     this.canvas.addEventListener('pointerdown',e=>{
       if(this.mode!=='playing'||document.pointerLockElement===this.canvas||this.drag||e.button!==0)return;
+      if(touchDevice&&e.pointerType==='touch'){
+        // Only a fresh touch on the right-hand scene can start a swipe.
+        const box=this.canvas.getBoundingClientRect();
+        if(e.clientX<box.left+box.width/2||e.pointerId===this.breathPointerId)return;
+      }
       this.drag={id:e.pointerId,x:e.clientX,y:e.clientY};this.canvas.setPointerCapture?.(e.pointerId);e.preventDefault();
     });
     this.canvas.addEventListener('pointermove',e=>{
@@ -2959,7 +2964,12 @@ class FactoryWalk {
       // Hysteresis prevents flicker when a thumb hovers around the ring.
       this.touchRun=length>=(this.touchRun?.69:.84)&&forward>.5;
       const power=clamp((length-.12)/.52,0,1);
-      this.touchMove=length>.12?[x/length*power,-z/length*power]:[0,0];
+      if(length>.12){
+        const sideways=x/length;
+        // On mobile the horizontal component is turn input, not strafe.
+        // Snap near-cardinal directions to prevent accidental creep or turn.
+        this.touchMove=touchDevice?[Math.abs(sideways)<.12?0:sideways*power,Math.abs(forward)<.12?0:forward*power]:[sideways*power,forward*power];
+      }else this.touchMove=[0,0];
       stick.classList.toggle('sprinting',this.touchRun);
       knob.style.transform='translate('+x/norm*travel+'px,'+z/norm*travel+'px)';
     };
@@ -3002,6 +3012,7 @@ class FactoryWalk {
     this.player.yaw+=clamp(dx,-240,240)*sensitivity;
     this.player.pitch=clamp(this.player.pitch-clamp(dy,-240,240)*sensitivity,-1.37,1.37);
   }
+  touchYaw(dt){return touchDevice?this.touchMove[0]*2.8*dt:0;}
   currentRoom({x,z}=this.player){
     const i=this.meta.boundsX.findIndex((b,j,a)=>j<a.length-1&&x>=b&&x<a[j+1]);
     const j=this.meta.boundsZ.findIndex((b,j,a)=>j<a.length-1&&z>=b&&z<a[j+1]);
@@ -3075,9 +3086,9 @@ class FactoryWalk {
   }
   move(dt){
     const p=this.player,k=this.keys;
-    p.yaw+=(Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft')))*1.64*dt;
+    p.yaw+=(Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft')))*1.64*dt+this.touchYaw(dt);
     p.pitch=clamp(p.pitch+(Number(k.has('KeyI'))-Number(k.has('KeyK')))*1.18*dt,-1.37,1.37);
-    let strafe=Number(k.has('KeyD'))-Number(k.has('KeyA'))+this.touchMove[0];
+    let strafe=Number(k.has('KeyD'))-Number(k.has('KeyA'))+(touchDevice?0:this.touchMove[0]);
     let walk=Number(k.has('KeyW')||k.has('ArrowUp'))-Number(k.has('KeyS')||k.has('ArrowDown'))+this.touchMove[1];
     const magnitude=Math.hypot(strafe,walk);if(magnitude>1){strafe/=magnitude;walk/=magnitude;}
     const run=k.has('ShiftLeft')||k.has('ShiftRight')||this.touchRun,speed=run?3.96:2.03;
@@ -3167,12 +3178,13 @@ class FactoryPhase2 extends FactoryWalk{
       if(this.drag)this.drag.travel=(this.drag.travel||0)+Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
     });
     byId('grabTouch').onclick=()=>this.grab();
-    const breath=byId('breathTouch');let breathId=null;
+    const breath=byId('breathTouch');this.breathPointerId=null;
     breath.onpointerdown=e=>{
-      if(this.mode!=='playing'||breathId!==null)return;
-      e.preventDefault();breathId=e.pointerId;breath.setPointerCapture?.(e.pointerId);this.touchBreath=true;
+      if(this.mode!=='playing'||this.breathPointerId!==null)return;
+      e.preventDefault();this.breathPointerId=e.pointerId;breath.setPointerCapture?.(e.pointerId);this.touchBreath=true;
     };
-    const releaseBreath=e=>{if(!e||e.pointerId===breathId){breathId=null;this.touchBreath=false;}};
+    breath.onpointermove=e=>{if(e.pointerId===this.breathPointerId)e.preventDefault();};
+    const releaseBreath=e=>{if(!e||e.pointerId===this.breathPointerId){this.breathPointerId=null;this.touchBreath=false;}};
     breath.onpointerup=breath.onpointercancel=breath.onlostpointercapture=releaseBreath;
     this.resetBreath=()=>releaseBreath();
   }
@@ -3181,8 +3193,8 @@ class FactoryPhase2 extends FactoryWalk{
     if(this.mode==='ready'){
       byId('enterText').textContent='Enter factory';
       if(touchDevice){
-        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Hold Breath to stay silent';
-        byId('allKeys').textContent='Swipe the view to look. Use the left pad to walk; push forward past the inner ring to sprint. Hold Breath to stay silent, release to breathe. Tap Torch to toggle the flashlight. Grab picks up or drops objects. Tap the door prompt when facing a door.';
+        byId('quick').textContent='Left pad to move & turn · Push forward past the ring to run · Hold Breath to stay silent';
+        byId('allKeys').textContent='Left pad: up/down moves forward/back; left/right turns your view; diagonals move and turn together. Push forward past the inner ring to sprint. Optionally swipe the right side to look up, down or around. Hold Breath on the right to stay silent, release to breathe. Tap Torch to toggle the flashlight. Grab picks up or drops objects. Tap the door prompt when facing a door.';
         byId('practiceNote').textContent='4:00 AM. Five minutes until sunrise. Hold your breath to break pursuit, then escape through a doorway. If the hopping stops beside you, hold your breath. Injuries can force a gasp.';
       }
     }
@@ -3367,9 +3379,9 @@ class FactoryPhase2 extends FactoryWalk{
     p.hiddenTable=crawl?this.tableAt(p,0):null;
     this.standBlocked=standBlocked;p.bodyHeight=crawl?.59:p.crouched?.94:1.76;
     p.eyeHeight+=((crawl?.49:p.crouched?.82:1.62)-p.eyeHeight)*(1-Math.exp(-dt*13));
-    p.yaw+=(Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft')))*1.64*dt;
+    p.yaw+=(Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft')))*1.64*dt+this.touchYaw(dt);
     p.pitch=clamp(p.pitch+(Number(k.has('KeyI'))-Number(k.has('KeyK')))*1.18*dt,-1.37,1.37);
-    let strafe=Number(k.has('KeyD'))-Number(k.has('KeyA'))+this.touchMove[0];
+    let strafe=Number(k.has('KeyD'))-Number(k.has('KeyA'))+(touchDevice?0:this.touchMove[0]);
     let walk=Number(k.has('KeyW')||k.has('ArrowUp'))-Number(k.has('KeyS')||k.has('ArrowDown'))+this.touchMove[1];
     const magnitude=Math.hypot(strafe,walk);if(magnitude>1){strafe/=magnitude;walk/=magnitude;}
     p.running=(k.has('ShiftLeft')||k.has('ShiftRight')||this.touchRun)&&!p.crouched&&!p.exhausted&&p.stamina>0&&magnitude>.1;
@@ -4052,7 +4064,7 @@ class FactoryPhase3 extends FactoryPhase2{
       byId('inspectButton').disabled=false;byId('inspectButton').hidden=false;
       byId('enterText').textContent=this.visited?'Resume night':'Start survival';
       if(touchDevice){
-        byId('quick').textContent='Left pad to move · Push forward past the ring to run · Swipe to look · Hold Breath to stay silent';
+        byId('quick').textContent='Left pad to move & turn · Push forward past the ring to run · Swipe right side to look (optional) · Hold Breath to stay silent';
         byId('reviewHelp').textContent='Drag to orbit · Use + or − to zoom';
       }
       this.render();
